@@ -1,0 +1,414 @@
+{
+  "entities": {
+    "InternProfile": {
+      "title": "InternProfile",
+      "description": "Biodata adik magang Bidang IKP Dinas Kominfo Provinsi Jawa Timur.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID milik anak magang."
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama lengkap anak magang."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Alamat email Google anak magang."
+        },
+        "asalSekolah": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Asal sekolah atau universitas."
+        },
+        "posisiPenempatan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Posisi atau divisi penempatan tugas di Bidang IKP."
+        },
+        "noHp": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 25,
+          "description": "Nomor HP atau WhatsApp aktif anak magang."
+        },
+        "nimNis": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "NIM mahasiswa atau NIS/NISN siswa."
+        },
+        "jurusan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Program studi atau jurusan sekolah."
+        },
+        "periodeMulai": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$",
+          "description": "Tanggal mulai magang YYYY-MM-DD."
+        },
+        "periodeSelesai": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$",
+          "description": "Tanggal selesai magang YYYY-MM-DD."
+        },
+        "alamat": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250,
+          "description": "Alamat domisili selama magang."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pendaftaran profil."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan profil terakhir."
+        }
+      },
+      "required": [
+        "uid",
+        "nama",
+        "email",
+        "asalSekolah",
+        "posisiPenempatan",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "Catatan tugas harian dan tautan Canva milik anak magang Bidang IKP.",
+      "type": "object",
+      "properties": {
+        "internUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID anak magang pembuat tugas."
+        },
+        "internNama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama anak magang."
+        },
+        "asalSekolah": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Asal sekolah/universitas."
+        },
+        "posisiPenempatan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Posisi penempatan tugas."
+        },
+        "judulTugas": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180,
+          "description": "Judul pekerjaan atau tugas."
+        },
+        "deskripsi": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Rincian pekerjaan yang dikerjakan."
+        },
+        "kategori": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Kategori output komunikasi publik."
+        },
+        "linkCanva": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$",
+          "description": "Tautan desain/dokumen Canva tugas."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["proses", "selesai", "revisi", "disetujui"],
+          "description": "Status pengerjaan dan tinjauan tugas."
+        },
+        "tanggalTugas": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Tanggal tugas dalam format YYYY-MM-DD."
+        },
+        "catatanAdmin": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Catatan atau umpan balik dari Humas IKP."
+        },
+        "emailNotified": {
+          "type": "boolean",
+          "description": "Menandakan apakah notifikasi email telah dikirim saat selesai."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu tugas dibuat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan tugas terakhir."
+        }
+      },
+      "required": [
+        "internUid",
+        "internNama",
+        "asalSekolah",
+        "posisiPenempatan",
+        "judulTugas",
+        "deskripsi",
+        "kategori",
+        "linkCanva",
+        "status",
+        "tanggalTugas",
+        "catatanAdmin",
+        "emailNotified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Data absensi harian anak magang.",
+      "type": "object",
+      "properties": {
+        "internUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID anak magang."
+        },
+        "internNama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama anak magang."
+        },
+        "asalSekolah": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Asal sekolah/universitas."
+        },
+        "posisiPenempatan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Posisi penempatan."
+        },
+        "tanggal": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Tanggal absensi YYYY-MM-DD."
+        },
+        "statusKehadiran": {
+          "type": "string",
+          "enum": ["Hadir", "Izin", "Sakit"],
+          "description": "Status kehadiran harian."
+        },
+        "jamMasuk": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "description": "Jam masuk kerja format HH:MM."
+        },
+        "jamPulang": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "description": "Jam pulang kerja format HH:MM."
+        },
+        "catatan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Keterangan kehadiran atau alasan izin/sakit."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu absensi dibuat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan absensi."
+        }
+      },
+      "required": [
+        "internUid",
+        "internNama",
+        "asalSekolah",
+        "posisiPenempatan",
+        "tanggal",
+        "statusKehadiran",
+        "jamMasuk",
+        "jamPulang",
+        "catatan",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailNotificationLog": {
+      "title": "EmailNotificationLog",
+      "description": "Log pengiriman notifikasi email saat tugas diselesaikan.",
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "internUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "internNama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "judulTugas": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "recipientEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["sent", "simulated"]
+        },
+        "providerMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "taskId",
+        "internUid",
+        "internNama",
+        "judulTugas",
+        "recipientEmail",
+        "deliveryStatus",
+        "providerMessage",
+        "sentAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Daftar admin Humas Bidang IKP tambahan.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "nama", "createdAt"]
+    },
+    "AdminNotificationSettings": {
+      "title": "AdminNotificationSettings",
+      "description": "Konfigurasi notifikasi email Admin Humas IKP.",
+      "type": "object",
+      "properties": {
+        "recipientEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "autoNotifyOnComplete": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["recipientEmail", "autoNotifyOnComplete", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/interns/{internId}": {
+      "schema": { "$ref": "#/entities/InternProfile" },
+      "description": "Profil anak magang, dikunci per UID dan dapat dibaca Admin Humas."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskItem" },
+      "description": "Daftar tugas harian beserta link Canva anak magang."
+    },
+    "/attendances/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Absensi harian anak magang (ID dokumen: {uid}_{YYYY-MM-DD})."
+    },
+    "/emailLogs/{logId}": {
+      "schema": { "$ref": "#/entities/EmailNotificationLog" },
+      "description": "Riwayat notifikasi email pengajuan tugas selesai."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Dokumen hak akses admin Humas Bidang IKP."
+    },
+    "/adminSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminNotificationSettings" },
+      "description": "Pengaturan notifikasi email khusus Admin."
+    }
+  }
+}

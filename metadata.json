@@ -1,0 +1,8 @@
+{
+  "name": "SiMagang IKP Kominfo Jatim",
+  "description": "Portal manajemen tugas, tautan Canva, absensi harian, notifikasi email, serta ekspor laporan PDF dan Excel bagi adik magang Bidang IKP Dinas Kominfo Provinsi Jawa Timur.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

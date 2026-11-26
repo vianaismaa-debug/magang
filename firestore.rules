@@ -1,0 +1,299 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdminEmail() {
+      return isSignedIn() && request.auth.token.email == 'vianaismaa@gmail.com';
+    }
+
+    function isAdmin() {
+      return isAdminEmail() || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidDateString(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidUrlOrEmpty(u) {
+      return u is string && u.size() <= 500 && (u == '' || u.matches('^https?://.+'));
+    }
+
+    function isOptionalDateString(d) {
+      return d is string && (d == '' || (d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$')));
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidInternProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'nama', 'email', 'asalSekolah', 'posisiPenempatan', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'nama', 'email', 'asalSekolah', 'posisiPenempatan',
+          'noHp', 'nimNis', 'jurusan', 'periodeMulai', 'periodeSelesai', 'alamat',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.nama is string && data.nama.size() >= 2 && data.nama.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.asalSekolah is string && data.asalSekolah.size() >= 2 && data.asalSekolah.size() <= 160
+        && data.posisiPenempatan is string && data.posisiPenempatan.size() >= 2 && data.posisiPenempatan.size() <= 100
+        && (!('noHp' in data) || (data.noHp is string && data.noHp.size() <= 25))
+        && (!('nimNis' in data) || (data.nimNis is string && data.nimNis.size() <= 40))
+        && (!('jurusan' in data) || (data.jurusan is string && data.jurusan.size() <= 120))
+        && (!('periodeMulai' in data) || isOptionalDateString(data.periodeMulai))
+        && (!('periodeSelesai' in data) || isOptionalDateString(data.periodeSelesai))
+        && (!('alamat' in data) || (data.alamat is string && data.alamat.size() <= 250))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll([
+          'internUid', 'internNama', 'asalSekolah', 'posisiPenempatan',
+          'judulTugas', 'deskripsi', 'kategori', 'linkCanva',
+          'status', 'tanggalTugas', 'catatanAdmin', 'emailNotified',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'internUid', 'internNama', 'asalSekolah', 'posisiPenempatan',
+          'judulTugas', 'deskripsi', 'kategori', 'linkCanva',
+          'status', 'tanggalTugas', 'catatanAdmin', 'emailNotified',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.internUid)
+        && data.internNama is string && data.internNama.size() >= 2 && data.internNama.size() <= 120
+        && data.asalSekolah is string && data.asalSekolah.size() >= 2 && data.asalSekolah.size() <= 160
+        && data.posisiPenempatan is string && data.posisiPenempatan.size() >= 2 && data.posisiPenempatan.size() <= 100
+        && data.judulTugas is string && data.judulTugas.size() >= 2 && data.judulTugas.size() <= 180
+        && data.deskripsi is string && data.deskripsi.size() <= 1000
+        && data.kategori is string && data.kategori.size() >= 2 && data.kategori.size() <= 80
+        && isValidUrlOrEmpty(data.linkCanva)
+        && data.status in ['proses', 'selesai', 'revisi', 'disetujui']
+        && isValidDateString(data.tanggalTugas)
+        && data.catatanAdmin is string && data.catatanAdmin.size() <= 500
+        && data.emailNotified is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll([
+          'internUid', 'internNama', 'asalSekolah', 'posisiPenempatan',
+          'tanggal', 'statusKehadiran', 'jamMasuk', 'jamPulang', 'catatan',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'internUid', 'internNama', 'asalSekolah', 'posisiPenempatan',
+          'tanggal', 'statusKehadiran', 'jamMasuk', 'jamPulang', 'catatan',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.internUid)
+        && data.internNama is string && data.internNama.size() >= 2 && data.internNama.size() <= 120
+        && data.asalSekolah is string && data.asalSekolah.size() >= 2 && data.asalSekolah.size() <= 160
+        && data.posisiPenempatan is string && data.posisiPenempatan.size() >= 2 && data.posisiPenempatan.size() <= 100
+        && isValidDateString(data.tanggal)
+        && data.statusKehadiran in ['Hadir', 'Izin', 'Sakit']
+        && data.jamMasuk is string && data.jamMasuk.size() <= 10
+        && data.jamPulang is string && data.jamPulang.size() <= 10
+        && data.catatan is string && data.catatan.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmailLog(data) {
+      return data.keys().hasAll([
+          'taskId', 'internUid', 'internNama', 'judulTugas',
+          'recipientEmail', 'deliveryStatus', 'providerMessage', 'sentAt'
+        ])
+        && data.keys().hasOnly([
+          'taskId', 'internUid', 'internNama', 'judulTugas',
+          'recipientEmail', 'deliveryStatus', 'providerMessage', 'sentAt'
+        ])
+        && isValidId(data.taskId)
+        && isValidId(data.internUid)
+        && data.internNama is string && data.internNama.size() >= 2 && data.internNama.size() <= 120
+        && data.judulTugas is string && data.judulTugas.size() >= 2 && data.judulTugas.size() <= 180
+        && data.recipientEmail is string && data.recipientEmail.size() >= 3 && data.recipientEmail.size() <= 160
+        && data.deliveryStatus in ['sent', 'simulated']
+        && data.providerMessage is string && data.providerMessage.size() <= 300
+        && data.sentAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'nama', 'createdAt'])
+        && data.keys().hasOnly(['email', 'nama', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.nama is string && data.nama.size() >= 2 && data.nama.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminSettings(data) {
+      return data.keys().hasAll(['recipientEmail', 'autoNotifyOnComplete', 'updatedAt'])
+        && data.keys().hasOnly(['recipientEmail', 'autoNotifyOnComplete', 'updatedAt'])
+        && data.recipientEmail is string && data.recipientEmail.size() >= 3 && data.recipientEmail.size() <= 160
+        && data.autoNotifyOnComplete is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /interns/{internId} {
+      allow get: if isSignedIn() && isValidId(internId) && (internId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdminEmail() || existing().uid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(internId)
+        && isValidInternProfile(incoming())
+        && incoming().uid == internId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (internId == request.auth.uid && incoming().email == request.auth.token.email) ||
+          isAdmin()
+        );
+      allow update: if isSignedIn()
+        && isValidId(internId)
+        && isValidInternProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nama', 'email', 'asalSekolah', 'posisiPenempatan',
+              'noHp', 'nimNis', 'jurusan', 'periodeMulai', 'periodeSelesai', 'alamat', 'updatedAt'
+            ])
+          ) ||
+          (
+            internId == request.auth.uid &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nama', 'asalSekolah', 'posisiPenempatan',
+              'noHp', 'nimNis', 'jurusan', 'periodeMulai', 'periodeSelesai', 'alamat', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn() && isValidId(internId) && isAdmin();
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isSignedIn() && isValidId(taskId) && (existing().internUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdminEmail() || existing().internUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(taskId)
+        && isValidTask(incoming())
+        && incoming().internUid == request.auth.uid
+        && incoming().status in ['proses', 'selesai']
+        && incoming().catatanAdmin == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/interns/$(request.auth.uid));
+      allow update: if isSignedIn()
+        && isValidId(taskId)
+        && isValidTask(incoming())
+        && incoming().internUid == existing().internUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().internUid == request.auth.uid &&
+            existing().status != 'disetujui' &&
+            incoming().status in ['proses', 'selesai'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'judulTugas', 'deskripsi', 'kategori', 'linkCanva',
+              'status', 'tanggalTugas', 'emailNotified',
+              'internNama', 'asalSekolah', 'posisiPenempatan', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn()
+        && isValidId(taskId)
+        && (
+          isAdmin() ||
+          (existing().internUid == request.auth.uid && existing().status == 'proses')
+        );
+    }
+
+    match /attendances/{attendanceId} {
+      allow get: if isSignedIn() && isValidId(attendanceId) && (existing().internUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdminEmail() || existing().internUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(attendanceId)
+        && isValidAttendance(incoming())
+        && incoming().internUid == request.auth.uid
+        && attendanceId == (request.auth.uid + '_' + incoming().tanggal)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/interns/$(request.auth.uid));
+      allow update: if isSignedIn()
+        && isValidId(attendanceId)
+        && isValidAttendance(incoming())
+        && incoming().internUid == existing().internUid
+        && incoming().tanggal == existing().tanggal
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().internUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'statusKehadiran', 'jamMasuk', 'jamPulang', 'catatan',
+              'internNama', 'asalSekolah', 'posisiPenempatan', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn() && isValidId(attendanceId) && isAdmin();
+    }
+
+    match /emailLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (existing().internUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdminEmail() || existing().internUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(logId)
+        && isValidEmailLog(incoming())
+        && incoming().internUid == request.auth.uid
+        && incoming().sentAt == request.time
+        && exists(/databases/$(database)/documents/tasks/$(incoming().taskId));
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(logId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (adminUid == request.auth.uid || isAdmin());
+      allow list: if isAdminEmail();
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminRecord(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(adminUid) && isValidAdminRecord(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    match /adminSettings/{settingId} {
+      allow get: if isAdmin() && isValidId(settingId);
+      allow list: if isAdminEmail();
+      allow create: if isAdmin() && isValidId(settingId) && isValidAdminSettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && isValidAdminSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+  }
+}
